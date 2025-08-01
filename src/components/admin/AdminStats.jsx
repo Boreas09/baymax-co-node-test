@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 const AdminStats = () => {
   const [totalUsers, setTotalUsers] = useState(0);
   const [totalTasks, setTotalTasks] = useState(0);
-  const [pendingTasks, setPendingTasks] = useState(0);
+  // const [pendingTasks, setPendingTasks] = useState(0);
   const [completedTasks, setCompletedTasks] = useState(0);
 
   // Fetch Users from API
@@ -21,11 +21,11 @@ const AdminStats = () => {
     const storedTasks = JSON.parse(localStorage.getItem("tasks")) || [];
 
     setTotalTasks(storedTasks.length);
-    setPendingTasks(
-      storedTasks.filter((task) => task.status === "incomplete").length
-    );
+    // setPendingTasks(
+    //   storedTasks.filter((task) => task.status === "incomplete").length
+    // );
     setCompletedTasks(
-      storedTasks.filter((task) => task.status === "completed").length
+      storedTasks.filter((task) => task.status === "complete").length
     );
   }, []);
 

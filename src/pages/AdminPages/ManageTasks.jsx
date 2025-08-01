@@ -13,7 +13,7 @@ const ManageTasks = () => {
   // ✅ Mark task as completed
   const completeTask = (id) => {
     const updatedTasks = tasks.map((task) =>
-      task._id === id ? { ...task, status: "Completed", progress: 100 } : task
+      task._id === id ? { ...task, status: "complete" } : task
     );
     setTasks(updatedTasks);
     localStorage.setItem("tasks", JSON.stringify(updatedTasks));
@@ -50,13 +50,17 @@ const ManageTasks = () => {
             </thead>
             <tbody>
               {tasks
-                .filter((task) => task.progress < 100)
+                .filter(
+                  (task) =>
+                    task.status === "incomplete" ||
+                    task.status === "in-progress"
+                )
                 .map((task) => (
                   <tr key={task._id} className="border-b">
                     <td className="p-2">{task.title}</td>
                     <td className="p-2">{task.email}</td>
                     <td className="p-2">{task.priority}</td>
-                    <td className="p-2">{task.deadline}</td>
+                    <td className="p-2">{task.dueDate}</td>
                     <td className="p-2">
                       <button
                         className="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600"
@@ -91,7 +95,7 @@ const ManageTasks = () => {
             </thead>
             <tbody>
               {tasks
-                .filter((task) => task.progress === 100)
+                .filter((task) => task.status === "complete")
                 .map((task) => (
                   <tr key={task._id} className="border-b">
                     <td className="p-2">{task.title}</td>

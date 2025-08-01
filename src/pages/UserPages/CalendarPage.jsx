@@ -21,15 +21,16 @@ const localizer = dateFnsLocalizer({
 const CalendarPage = () => {
   const [events, setEvents] = useState([]);
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [tasks, setTasks] = useState([]);
 
   // Fetch tasks from localStorage
   useEffect(() => {
     const storedTasks = JSON.parse(localStorage.getItem("tasks")) || [];
-    
+    setTasks(storedTasks);
     const taskEvents = storedTasks.map((task) => ({
       title: task.title,
-      start: new Date(task.deadline), 
-      end: new Date(task.deadline), 
+      start: new Date(task.createdAt),
+      end: new Date(task.dueDate),
       type: "deadline",
     }));
 
@@ -39,8 +40,34 @@ const CalendarPage = () => {
   const handleSelectSlot = ({ start, end }) => {
     const title = prompt("Enter event title:");
     if (title) {
-      const isDeadline = window.confirm("Is this a deadline? Click OK for Yes, Cancel for No.");
-      setEvents([...events, { title, start, end, type: isDeadline ? "deadline" : "event" }]);
+      const isDeadline = window.confirm(
+        "Is this a deadline? Click OK for Yes, Cancel for No."
+      );
+      setEvents([
+        ...events,
+        { title, start, end, type: isDeadline ? "deadline" : "event" },
+      ]);
+      const shouldAddToTasks = window.confirm(
+        "Do you want to save this event to tasks?"
+      );
+      if (shouldAddToTasks) {
+        const description = prompt("Enter task description:");
+        const priority = prompt(
+          "Enter task priority (high, medium, low):",
+          "medium"
+        );
+        const newTask = {
+          title,
+          description,
+          priority,
+          createdAt: start,
+          dueDate: end,
+          status: "incomplete",
+        };
+        const updatedTasks = [...tasks, newTask];
+        setTasks(updatedTasks);
+        localStorage.setItem("tasks", JSON.stringify(updatedTasks));
+      }
     }
   };
 
@@ -50,7 +77,8 @@ const CalendarPage = () => {
 
   const eventStyleGetter = (event) => {
     let style = {
-      backgroundColor: event.type === "deadline" ? "rgb(239, 68, 68)" : "rgb(59, 130, 246)",
+      backgroundColor:
+        event.type === "deadline" ? "rgb(239, 68, 68)" : "rgb(59, 130, 246)",
       borderRadius: "5px",
       opacity: 0.9,
       color: "white",
@@ -68,7 +96,9 @@ const CalendarPage = () => {
       {/* Main Calendar Content */}
       <div className="flex-1 p-4 md:p-6">
         <div className="bg-white p-4 md:p-6 rounded-lg shadow-md w-full max-w-5xl mx-auto">
-          <h2 className="text-2xl font-bold mb-4 text-center text-gray-800">📅 Task & Deadline Calendar</h2>
+          <h2 className="text-2xl font-bold mb-4 text-center text-gray-800">
+            📅 Task & Deadline Calendar
+          </h2>
           <Calendar
             localizer={localizer}
             events={events}

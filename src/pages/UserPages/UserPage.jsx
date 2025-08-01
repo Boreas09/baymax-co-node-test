@@ -9,7 +9,7 @@ const UserPage = () => {
   const [newTask, setNewTask] = useState({
     title: "",
     description: "",
-    priority: "Medium",
+    priority: "medium",
     dueDate: "",
     status: "incomplete", // Default status
     createdAt: new Date().toISOString(),
@@ -93,8 +93,8 @@ const UserPage = () => {
 
   // Function to get priority color
   const getPriorityColor = (priority) => {
-    if (priority === "High") return "text-red-600 font-bold";
-    if (priority === "Medium") return "text-yellow-600 font-bold";
+    if (priority === "high") return "text-red-600 font-bold";
+    if (priority === "medium") return "text-yellow-600 font-bold";
     return "text-green-600 font-bold"; // Low priority
   };
 
@@ -161,9 +161,9 @@ const UserPage = () => {
                     setNewTask({ ...newTask, priority: e.target.value })
                   }
                 >
-                  <option value="High">High</option>
-                  <option value="Medium">Medium</option>
-                  <option value="Low">Low</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
                 </select>
               </div>
 
