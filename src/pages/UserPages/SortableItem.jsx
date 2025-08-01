@@ -3,13 +3,14 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
 const priorityColors = {
-  High: "bg-red-100 hover:bg-red-300",
-  Medium: "bg-yellow-100 hover:bg-yellow-300",
-  Low: "bg-green-100 hover:bg-green-300",
+  high: "bg-red-100 hover:bg-red-300",
+  medium: "bg-yellow-100 hover:bg-yellow-300",
+  low: "bg-green-100 hover:bg-green-300",
 };
 
 const SortableItem = ({ id, task }) => {
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id });
+  const { attributes, listeners, setNodeRef, transform, transition } =
+    useSortable({ id });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -27,8 +28,22 @@ const SortableItem = ({ id, task }) => {
       }`}
     >
       <p className="font-semibold">{task.title}</p>
-      <p className="text-sm text-gray-700">{task.description}</p> {/* Description instead of priority */}
-      <p className="text-xs text-gray-600">Deadline: {task.deadline}</p>
+      <p className="text-sm text-gray-700">{task.description}</p>{" "}
+      <p className="text-xs text-gray-600">
+        Priority:{" "}
+        <span className={`font-semibold ${priorityColors[task.priority]}`}>
+          {task.priority}
+        </span>
+      </p>
+      {/* Description instead of priority */}
+      <p className="text-xs text-gray-600">
+        Deadline:{" "}
+        {new Date(task.dueDate).toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        })}
+      </p>
     </div>
   );
 };

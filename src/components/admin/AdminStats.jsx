@@ -21,8 +21,12 @@ const AdminStats = () => {
     const storedTasks = JSON.parse(localStorage.getItem("tasks")) || [];
 
     setTotalTasks(storedTasks.length);
-    setPendingTasks(storedTasks.filter((task) => task.progress < 100).length);
-    setCompletedTasks(storedTasks.filter((task) => task.progress === 100).length);
+    setPendingTasks(
+      storedTasks.filter((task) => task.status === "incomplete").length
+    );
+    setCompletedTasks(
+      storedTasks.filter((task) => task.status === "completed").length
+    );
   }, []);
 
   return (
@@ -38,7 +42,6 @@ const AdminStats = () => {
         <h3 className="text-lg font-semibold">Total Tasks</h3>
         <p className="text-3xl font-bold text-purple-600">{totalTasks}</p>
       </div>
-
 
       {/* Completed Tasks */}
       <div className="bg-white p-4 shadow rounded-lg text-center">

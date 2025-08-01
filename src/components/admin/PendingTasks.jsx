@@ -14,7 +14,9 @@ const PendingTasks = () => {
     console.log("Stored Tasks:", storedTasks); // ✅ Debugging step
 
     // Filter tasks that are pending
-    const filteredTasks = storedTasks.filter((task) => task.progress < 100);
+    const filteredTasks = storedTasks.filter(
+      (task) => task.status === "incomplete"
+    );
 
     setTasks(filteredTasks);
   }, []);
@@ -25,9 +27,17 @@ const PendingTasks = () => {
       <ul>
         {tasks.length > 0 ? (
           tasks.map((task, index) => (
-            <li key={index} className="flex justify-between items-center border-b py-2">
+            <li
+              key={index}
+              className="flex justify-between items-center border-b py-2"
+            >
               <span>{task.title}</span> {/* ✅ Removed Assigned Name */}
-              <span className={statusStyles[task.status] || "bg-gray-200 text-gray-800 px-2 py-1 rounded"}>
+              <span
+                className={
+                  statusStyles[task.status] ||
+                  "bg-gray-200 text-gray-800 px-2 py-1 rounded"
+                }
+              >
                 {task.status || "Pending"}
               </span>
             </li>

@@ -13,7 +13,7 @@ const ManageTasks = () => {
   // ✅ Mark task as completed
   const completeTask = (id) => {
     const updatedTasks = tasks.map((task) =>
-      task.id === id ? { ...task, status: "Completed", progress: 100 } : task
+      task._id === id ? { ...task, status: "Completed", progress: 100 } : task
     );
     setTasks(updatedTasks);
     localStorage.setItem("tasks", JSON.stringify(updatedTasks));
@@ -21,7 +21,7 @@ const ManageTasks = () => {
 
   // ❌ Delete a task
   const deleteTask = (id) => {
-    const updatedTasks = tasks.filter((task) => task.id !== id);
+    const updatedTasks = tasks.filter((task) => task._id !== id);
     setTasks(updatedTasks);
     localStorage.setItem("tasks", JSON.stringify(updatedTasks));
   };
@@ -52,7 +52,7 @@ const ManageTasks = () => {
               {tasks
                 .filter((task) => task.progress < 100)
                 .map((task) => (
-                  <tr key={task.id} className="border-b">
+                  <tr key={task._id} className="border-b">
                     <td className="p-2">{task.title}</td>
                     <td className="p-2">{task.email}</td>
                     <td className="p-2">{task.priority}</td>
@@ -60,13 +60,13 @@ const ManageTasks = () => {
                     <td className="p-2">
                       <button
                         className="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600"
-                        onClick={() => completeTask(task.id)}
+                        onClick={() => completeTask(task._id)}
                       >
                         ✅ Mark as Completed
                       </button>
                       <button
                         className="bg-red-500 text-white px-3 py-1 rounded ml-2 hover:bg-red-600"
-                        onClick={() => deleteTask(task.id)}
+                        onClick={() => deleteTask(task._id)}
                       >
                         ❌ Delete
                       </button>
@@ -93,7 +93,7 @@ const ManageTasks = () => {
               {tasks
                 .filter((task) => task.progress === 100)
                 .map((task) => (
-                  <tr key={task.id} className="border-b">
+                  <tr key={task._id} className="border-b">
                     <td className="p-2">{task.title}</td>
                     <td className="p-2">{task.email}</td>
                     <td className="p-2">{task.priority}</td>

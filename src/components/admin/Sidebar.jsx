@@ -8,6 +8,7 @@ const Sidebar = () => {
   // Sidebar menu items with icons
   const menuItems = [
     { path: "/admin/dashboard", label: "Dashboard", icon: <FaChartPie /> },
+    { path: "/admin/user-logs", label: "User Logs", icon: <FaUsers /> },
     { path: "/admin/manage-users", label: "Manage Users", icon: <FaUsers /> },
     { path: "/admin/manage-tasks", label: "Manage Tasks", icon: <FaTasks /> },
     { path: "/admin/settings", label: "Settings", icon: <FaCog /> },
@@ -15,7 +16,9 @@ const Sidebar = () => {
 
   return (
     <div className="w-64 min-h-screen p-6 bg-gray-900 text-white glassmorphism border-r border-gray-700">
-      <h2 className="text-2xl font-extrabold text-center text-gray-100 tracking-wide mb-6">⚙️ Admin Panel</h2>
+      <h2 className="text-2xl font-extrabold text-center text-gray-100 tracking-wide mb-6">
+        ⚙️ Admin Panel
+      </h2>
 
       <ul className="space-y-3">
         {menuItems.map(({ path, label, icon }) => (

@@ -1,15 +1,15 @@
 /**
  * Authentication Context
- * 
+ *
  * Provides authentication state and methods throughout the application.
  * Implements JWT-based authentication with secure storage and proper state management.
- * 
+ *
  * Features:
  * - User authentication state management
  * - Login/logout functionality
  * - Token persistence
  * - Role-based access control support
- * 
+ *
  * @author Senior Full-Stack Engineer
  * @version 1.0.0
  */
@@ -30,7 +30,7 @@ export const useAuth = () => {
 /**
  * Authentication Provider Component
  * Manages authentication state and provides methods to login, logout, etc.
- * 
+ *
  * @param {Object} props - Component props
  * @param {React.ReactNode} props.children - Child components
  */
@@ -42,10 +42,10 @@ const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     const token = localStorage.getItem("token");
     const email = localStorage.getItem("email");
-    
+
     return token && email ? { email } : null;
   });
-  
+
   const [loading, setLoading] = useState(true);
 
   /**
@@ -56,12 +56,12 @@ const AuthProvider = ({ children }) => {
     const checkAuth = async () => {
       try {
         const token = localStorage.getItem("token");
-        
+
         if (token) {
           // In a real app, we would validate the token with the server
           // For this demo, we'll just check if it exists
           const email = localStorage.getItem("email");
-          
+
           if (email) {
             setUser({ email });
           } else {
@@ -77,7 +77,7 @@ const AuthProvider = ({ children }) => {
         setLoading(false);
       }
     };
-    
+
     checkAuth();
   }, []);
 
@@ -112,15 +112,42 @@ const AuthProvider = ({ children }) => {
    * Clears authentication data and resets state
    */
   const handleLogout = () => {
+    // Create logout log entry before clearing data
+    const userId = localStorage.getItem("userId");
+    const email = localStorage.getItem("email");
+    const userRole = localStorage.getItem("userRole");
+    const token = localStorage.getItem("token");
+
+    if (userId && email) {
+      const logoutData = {
+        userId: userId,
+        username: email,
+        role: userRole || "user",
+        action: "logout",
+        tokenName: token,
+        logoutTime: new Date().toISOString(),
+        ipAddress: "127.0.0.1",
+        id: Date.now(), // Unique session identifier
+        used: false, // Mark as unused initially
+      };
+
+      // Add logout log to userLogs
+      const existingLogs = JSON.parse(localStorage.getItem("userLogs") || "[]");
+      existingLogs.push(logoutData);
+      localStorage.setItem("userLogs", JSON.stringify(existingLogs));
+
+      console.log("User logout logged:", logoutData);
+    }
+
     // Clear all auth-related data from localStorage
     localStorage.removeItem("token");
     localStorage.removeItem("userRole");
     localStorage.removeItem("userId");
     localStorage.removeItem("email");
-    
+
     // Reset user state
     setUser(null);
-    
+
     // In a real app, we might also invalidate the token on the server
     console.log("User logged out");
   };
@@ -147,6 +174,80 @@ const AuthProvider = ({ children }) => {
   };
 
   /**
+   * Checks if the current user has logged out recently
+   * @returns {boolean} Whether user has an unused logout log
+   */
+  const hasRecentLogout = () => {
+    // First check if userId exists in localStorage (normal case)
+    const currentUserId = localStorage.getItem("userId");
+    if (currentUserId) {
+      const userLogs = JSON.parse(localStorage.getItem("userLogs") || "[]");
+
+      // Find the most recent logout log for current user that hasn't been used
+      const recentLogout = userLogs
+        .filter(
+          (log) =>
+            log.userId === currentUserId && log.action === "logout" && !log.used
+        )
+        .sort((a, b) => new Date(b.logoutTime) - new Date(a.logoutTime))[0];
+
+      return !!recentLogout;
+    }
+
+    // If no userId in localStorage, check for any recent unused logout logs
+    // This happens immediately after logout when userId is cleared
+    const userLogs = JSON.parse(localStorage.getItem("userLogs") || "[]");
+
+    // Find the most recent logout log that hasn't been used (within last 5 minutes)
+    const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+    const recentLogout = userLogs
+      .filter(
+        (log) =>
+          log.action === "logout" &&
+          !log.used &&
+          new Date(log.logoutTime) > fiveMinutesAgo
+      )
+      .sort((a, b) => new Date(b.logoutTime) - new Date(a.logoutTime))[0];
+
+    return !!recentLogout;
+  };
+
+  /**
+   * Marks the recent logout as used (consumed)
+   */
+  const markLogoutAsUsed = () => {
+    const currentUserId = localStorage.getItem("userId");
+    const userLogs = JSON.parse(localStorage.getItem("userLogs") || "[]");
+
+    if (currentUserId) {
+      // If userId exists, find by userId
+      const logIndex = userLogs.findIndex(
+        (log) =>
+          log.userId === currentUserId && log.action === "logout" && !log.used
+      );
+
+      if (logIndex !== -1) {
+        userLogs[logIndex].used = true;
+        localStorage.setItem("userLogs", JSON.stringify(userLogs));
+      }
+    } else {
+      // If no userId (after logout), mark the most recent unused logout
+      const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+      const logIndex = userLogs.findIndex(
+        (log) =>
+          log.action === "logout" &&
+          !log.used &&
+          new Date(log.logoutTime) > fiveMinutesAgo
+      );
+
+      if (logIndex !== -1) {
+        userLogs[logIndex].used = true;
+        localStorage.setItem("userLogs", JSON.stringify(userLogs));
+      }
+    }
+  };
+
+  /**
    * Context value with authentication state and methods
    */
   const value = {
@@ -157,6 +258,8 @@ const AuthProvider = ({ children }) => {
     logout: handleLogout,
     resetPassword,
     hasRole,
+    hasRecentLogout,
+    markLogoutAsUsed,
     isAdmin: () => hasRole("admin"),
     isAuthenticated: !!user,
   };
